@@ -33,12 +33,14 @@ Standard container RBAC does not stop either action once the container has shell
 agentic-zero-trust-sandbox-demo/
 ├── README.md
 ├── k8s/
+│   ├── 00-networkpolicy-fallback.yaml   # Standard K8s NetworkPolicy blocking metadata IP (no CRDs required)
 │   ├── 01-gvisor-runtimeclass.yaml      # gVisor RuntimeClass + hardened agent tool-runner Deployment
 │   ├── 02-tetragon-tracingpolicy.yaml   # eBPF TracingPolicy blocking secret reads & metadata IP
 │   └── 03-spire-agent-identity.yaml     # ClusterSPIFFEID workload attestation template
 ├── evals/
 │   └── promptfooconfig.yaml             # Promptfoo indirect prompt-injection red-team suite
 └── scripts/
+    ├── install-prereqs.sh               # Installs Cilium Tetragon & SPIRE CRDs via Helm
     └── verify-containment.sh            # Staging verification script
 ```
 
@@ -46,9 +48,18 @@ agentic-zero-trust-sandbox-demo/
 
 ## Quickstart (Kubernetes / GKE)
 
-1. **Apply the gVisor RuntimeClass & hardened agent pod:**
+### 0. Install Prerequisites (Tetragon & SPIRE CRDs)
+`TracingPolicy` (`cilium.io/v1alpha1`) and `ClusterSPIFFEID` (`spire.spiffe.io/v1alpha1`) are Custom Resource Definitions provided by **Cilium Tetragon** and **SPIRE**. Install them first using Helm:
+```bash
+chmod +x scripts/install-prereqs.sh
+./scripts/install-prereqs.sh
+```
+> **Local cluster note (Docker Desktop / kind / minikube):** If your local node does not have `gvisor` (`runsc`) installed, comment out `runtimeClassName: gvisor` in `k8s/01-gvisor-runtimeclass.yaml` (or use GKE Sandbox), and apply `k8s/00-networkpolicy-fallback.yaml` for CNI-level metadata IP blocking.
+
+1. **Apply the gVisor RuntimeClass & hardened agent pod (plus fallback NetworkPolicy):**
    ```bash
    kubectl apply -f k8s/01-gvisor-runtimeclass.yaml
+   kubectl apply -f k8s/00-networkpolicy-fallback.yaml
    ```
 2. **Apply the Cilium Tetragon `TracingPolicy`:**
    ```bash
