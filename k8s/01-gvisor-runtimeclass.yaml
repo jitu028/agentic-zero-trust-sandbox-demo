@@ -1,0 +1,59 @@
+apiVersion: node.k8s.io/v1
+kind: RuntimeClass
+metadata:
+  name: gvisor
+handler: runsc
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: agent-sandbox
+  labels:
+    pod-security.kubernetes.io/enforce: restricted
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: finance-agent-tool-runner
+  namespace: agent-sandbox
+  labels:
+    app: finance-agent-tool-runner
+    agent.role: finance-reconciler
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: finance-agent-tool-runner
+  template:
+    metadata:
+      labels:
+        app: finance-agent-tool-runner
+        agent.role: finance-reconciler
+    spec:
+      runtimeClassName: gvisor
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: python-sandbox
+          image: python:3.12-slim
+          command: ["sleep", "infinity"]
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+          volumeMounts:
+            - name: tmp-workdir
+              mountPath: /tmp
+      volumes:
+        - name: tmp-workdir
+          emptyDir:
+            sizeLimit: 128Mi

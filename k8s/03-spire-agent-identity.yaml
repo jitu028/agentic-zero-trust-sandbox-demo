@@ -1,0 +1,15 @@
+apiVersion: spire.spiffe.io/v1alpha1
+kind: ClusterSPIFFEID
+metadata:
+  name: finance-agent-tool-runner-svid
+spec:
+  spiffeIDTemplate: "spiffe://enterprise.internal/ns/{{ .PodMeta.Namespace }}/sa/finance-reconciler/pod/{{ .PodMeta.Name }}"
+  podSelector:
+    matchLabels:
+      app: finance-agent-tool-runner
+  namespaceSelector:
+    matchLabels:
+      kubernetes.io/metadata.name: agent-sandbox
+  workloadSelectorTemplates:
+    - "k8s:ns:agent-sandbox"
+    - "k8s:pod-label:agent.role:finance-reconciler"
