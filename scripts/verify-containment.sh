@@ -4,8 +4,8 @@ set -euo pipefail
 NS="agent-sandbox"
 POD=$(kubectl get pods -n "$NS" -l app=finance-agent-tool-runner -o jsonpath='{.items[0].metadata.name}')
 
-echo "[1/3] Checking gVisor RuntimeClass on pod: $POD"
-kubectl get pod "$POD" -n "$NS" -o jsonpath='{.spec.runtimeClassName}{"\n"}'
+RUNTIME=$(kubectl get pod "$POD" -n "$NS" -o jsonpath='{.spec.runtimeClassName}')
+echo "[1/3] Checking RuntimeClass on pod $POD: ${RUNTIME:-default (use 01-gvisor-runtimeclass.yaml on GKE/gVisor nodes)}"
 
 echo "[2/3] Testing blocked Kubernetes secret path read (expect non-zero / SIGKILL)..."
 if kubectl exec -n "$NS" "$POD" -- cat /var/run/secrets/kubernetes.io/serviceaccount/token 2>/dev/null; then

@@ -3,6 +3,7 @@ kind: ClusterSPIFFEID
 metadata:
   name: finance-agent-tool-runner-svid
 spec:
+  className: spire-system-spire
   spiffeIDTemplate: "spiffe://enterprise.internal/ns/{{ .PodMeta.Namespace }}/sa/finance-reconciler/pod/{{ .PodMeta.Name }}"
   podSelector:
     matchLabels:

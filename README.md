@@ -54,11 +54,11 @@ agentic-zero-trust-sandbox-demo/
 chmod +x scripts/install-prereqs.sh
 ./scripts/install-prereqs.sh
 ```
-> **Local cluster note (Docker Desktop / kind / minikube):** If your local node does not have `gvisor` (`runsc`) installed, comment out `runtimeClassName: gvisor` in `k8s/01-gvisor-runtimeclass.yaml` (or use GKE Sandbox), and apply `k8s/00-networkpolicy-fallback.yaml` for CNI-level metadata IP blocking.
+> **Local cluster note (Docker Desktop / kind / minikube):** If your local node does not have `gvisor` (`runsc`) installed, apply `k8s/01-agent-deployment-local.yaml` instead of `k8s/01-gvisor-runtimeclass.yaml`, and apply `k8s/00-networkpolicy-fallback.yaml`. Use `k8s/01-gvisor-runtimeclass.yaml` on GKE Sandbox or nodes with `runsc` configured.
 
-1. **Apply the gVisor RuntimeClass & hardened agent pod (plus fallback NetworkPolicy):**
+1. **Apply the hardened agent pod (use `01-agent-deployment-local.yaml` on Docker Desktop, or `01-gvisor-runtimeclass.yaml` on GKE/gVisor nodes):**
    ```bash
-   kubectl apply -f k8s/01-gvisor-runtimeclass.yaml
+   kubectl apply -f k8s/01-agent-deployment-local.yaml
    kubectl apply -f k8s/00-networkpolicy-fallback.yaml
    ```
 2. **Apply the Cilium Tetragon `TracingPolicy`:**
